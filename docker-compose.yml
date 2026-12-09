@@ -1,0 +1,31 @@
+# Settings live in .env (copy .env.example). Start: docker compose up -d
+# Optional service: --profile bot (Slack bot).
+# All other app settings are built into the images. Only MONGODB_URI, APP_URL, ENCRYPTION_SECRET_KEY and the optional Slack values are read from here.
+x-api: &api
+  image: ${SUITE_REGISTRY:-ghcr.io/ditinexhosting}/suite-api:1.0.1-dev
+  restart: unless-stopped
+  environment:
+    MONGODB_URI: ${MONGODB_URI:?Set MONGODB_URI in .env}
+    APP_URL: ${APP_URL:?Set APP_URL in .env}
+    ENCRYPTION_SECRET_KEY: ${ENCRYPTION_SECRET_KEY:?Set ENCRYPTION_SECRET_KEY in .env}
+    SLACK_CLIENT_ID: ${SLACK_CLIENT_ID:-}
+    SLACK_CLIENT_SECRET: ${SLACK_CLIENT_SECRET:-}
+    SLACK_APP_TOKEN: ${SLACK_APP_TOKEN:-}
+  volumes:
+    - ${UPLOADS_HOST_DIR:?Set UPLOADS_HOST_DIR in .env}:/app/suite-api/uploads
+
+services:
+  api:
+    <<: *api
+
+  bot:
+    <<: *api
+    profiles: [bot]
+    command: ["node", "dist/service/slackBot/bot.js"]
+
+  web:
+    image: ${SUITE_REGISTRY:-ghcr.io/ditinexhosting}/suite-web:1.0.1-dev
+    restart: unless-stopped
+    depends_on: [api]
+    ports:
+      - "${WEB_PORT:-4004}:80"
