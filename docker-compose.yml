@@ -2,7 +2,7 @@
 # Optional service: --profile bot (Slack bot).
 # All other app settings are built into the images. Only MONGODB_URI, APP_URL, ENCRYPTION_SECRET_KEY and the optional Slack values are read from here.
 x-api: &api
-  image: ${SUITE_REGISTRY:-ghcr.io/ditinexhosting}/suite-api:1.0.1
+  image: ${SUITE_REGISTRY:-ghcr.io/ditinexhosting}/suite-api:1.0.2
   restart: unless-stopped
   environment:
     MONGODB_URI: ${MONGODB_URI:?Set MONGODB_URI in .env}
@@ -24,7 +24,7 @@ services:
     command: ["node", "dist/service/slackBot/bot.js"]
 
   web:
-    image: ${SUITE_REGISTRY:-ghcr.io/ditinexhosting}/suite-web:1.0.1
+    image: ${SUITE_REGISTRY:-ghcr.io/ditinexhosting}/suite-web:1.0.2
     restart: unless-stopped
     depends_on: [api]
     ports:

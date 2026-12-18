@@ -1,4 +1,3 @@
-# Release 1.0.1
+# Release 1.0.2
 
-- First release.
-- First minor patch on the dev deployment pipeline
+- Credential export feature added for superadmin
